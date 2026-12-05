@@ -17,6 +17,13 @@
 (when (file-exists-p custom-file)
   (load custom-file))
 
+;; Setup mine.el script
+(let ((mine-el (concat (file-name-directory user-init-file) "mine.el")))
+  (message "FILE: %s" mine-el)
+  (when (file-exists-p mine-el)
+    (load mine-el)))
+
+
 (setq-default is-windows (string= system-type "windows-nt"))
 
 (require 'saveplace)
@@ -83,14 +90,14 @@
 (unless (package-installed-p 'use-package) (package-install 'use-package))
 
 ;;do git submodule init for everything in here
-(defun borwe/submodules_init ()
+(defun borwe-submodules_init ()
   (message "Starting to git submodule init")
   (shell-command-to-string (concat "cd " (string-replace "\\" "/" (if is-windows
 																	  (getenv "APPDATA")
 																	(getenv "HOME"))) "/.emacs.d && "
 						 "git submodule update --init --recursive"))
   (message "Done git submodule init"))
-(borwe/submodules_init)
+(borwe-submodules_init)
 
 (require 'use-package)
 (setq use-package-always-ensure t)
@@ -105,7 +112,7 @@
 ;  :load-path "lisp/emacs-winterm")
 
 ;;LSP installing and configuring
-(defun borwe/setup-eglot ()
+(defun borwe-setup-eglot ()
   "Setup variables and configs for eglot"
   (load-file (concat user-emacs-directory "lsp_installers.el"))
   (with-eval-after-load 'eglot
@@ -113,7 +120,7 @@
 	  (setq eglot-autoshutdown t))))
 
 (use-package eglot
-  :config (borwe/setup-eglot))
+  :config (borwe-setup-eglot))
 
 (use-package cmake-mode)
 (use-package cmake-font-lock
@@ -185,7 +192,7 @@
   :config (global-tree-sitter-mode)
   :after tree-sitter)
 
-(defun borwe/markdown-evil-insert-hook ()
+(defun borwe-markdown-evil-insert-hook ()
   "Hook function to disable markup hiding on enter insert with evil-mode and markdown mode"
   (if (derived-mode-p 'markdown-mode)
 	  (markdown-toggle-markup-hiding -1)
@@ -193,14 +200,14 @@
   )
 
 ;;write a hook function that runs when evil-mode enables
-(defun borwe/markdown-evil-exit-hook ()
+(defun borwe-markdown-evil-exit-hook ()
   "Hook function to disable markup hiding on exit insert with evil-mode and markdown mode"
   (if (derived-mode-p 'markdown-mode)
 	  (markdown-toggle-markup-hiding 1)
 	  )
   )
 
-(defun borwe/disable-evil-in-modes ()
+(defun borwe-disable-evil-in-modes ()
   (dolist (devil-modes '(eshell-mode-hook shell-mode-hook))
     (add-hook devil-modes (lambda () (message "De-eviling") (turn-off-evil-mode)))))
 
@@ -208,9 +215,9 @@
   :after company
   :ensure t
   ;;:hook
-	;;(evil-insert-state-entry . borwe/markdown-evil-insert-hook)
-	;;(evil-insert-state-exit . borwe/markdown-evil-exit-hook)
-	;;(evil-normal-state-entry-hook . borwe/markdown-evil-exit-hook)
+	;;(evil-insert-state-entry . borwe-markdown-evil-insert-hook)
+	;;(evil-insert-state-exit . borwe-markdown-evil-exit-hook)
+	;;(evil-normal-state-entry-hook . borwe-markdown-evil-exit-hook)
 
     
   :init
@@ -219,10 +226,10 @@
   (setq evil-want-c-u-scroll t)
   (setq evil-want-c-i-jump nil)
   :config
-  (borwe/disable-evil-in-modes)
-  (add-hook 'evil-insert-state-entry-hook 'borwe/markdown-evil-insert-hook)
-  (add-hook 'evil-insert-state-exit-hook 'borwe/markdown-evil-exit-hook)
-  (add-hook 'evil-normal-state-entry-hook 'borwe/markdown-evil-exit-hook)
+  (borwe-disable-evil-in-modes)
+  (add-hook 'evil-insert-state-entry-hook 'borwe-markdown-evil-insert-hook)
+  (add-hook 'evil-insert-state-exit-hook 'borwe-markdown-evil-exit-hook)
+  (add-hook 'evil-normal-state-entry-hook 'borwe-markdown-evil-exit-hook)
   (define-key evil-normal-state-map (kbd "<SPC> p") (lambda () (interactive) (progn (toggle-truncate-lines)(toggle-word-wrap))))
   (define-key evil-normal-state-map (kbd "<SPC> z") 'eldoc)
   (define-key evil-normal-state-map (kbd "<SPC> k") 'eldoc)
@@ -255,29 +262,29 @@
   (evil-collection-init))
 
 
-(defun borwe/get_cpp_setup_cmd ()
+(defun borwe-get_cpp_setup_cmd ()
   (cond ((equal system-type 'windows-nt) "vcvars64 && cmake -GNinja -Bbuild -DCMAKE_BUILD_TYPE=Debug")
 	((equal system-type 'gnu/linux) "cmake -Bbuild -DCMAKE_BUILD_TYPE=Debug")))
-(defun borwe/get_vcpkg_path ()
+(defun borwe-get_vcpkg_path ()
   (cond ((equal system-type 'windows-nt) "C:/Users/BRIAN/Documents/vcpkg/scripts//buildsystems/vcpkg.cmake")
 	((equal system-type 'gnu/linux) "~/Git-Repos/vcpkg/scripts/buildsystems/vcpkg.cmake") ))
 
-(defun borwe/get_cpp_compile_cmd ()
-  (concat (borwe/get_cpp_setup_cmd) " -DCMAKE_TOOLCHAIN_FILE=" (borwe/get_vcpkg_path)))
+(defun borwe-get_cpp_compile_cmd ()
+  (concat (borwe-get_cpp_setup_cmd) " -DCMAKE_TOOLCHAIN_FILE=" (borwe-get_vcpkg_path)))
 
-(defun borwe/get_compile_json_cpp_cmd ()
-  (concat (borwe/get_cpp_compile_cmd) " -DCMAKE_EXPORT_COMPILE_COMMANDS=1 && "
+(defun borwe-get_compile_json_cpp_cmd ()
+  (concat (borwe-get_cpp_compile_cmd) " -DCMAKE_EXPORT_COMPILE_COMMANDS=1 && "
 	  (cond ((equal system-type 'windows-nt) "copy build\\compile_commands.json compile_commands.json")
 		((equal system-type 'gnu/linux) "cp build/compile_commands.json compile_commands.json"))))
 
 
-(defun borwe/cargo_or_trunk_run ()
+(defun borwe-cargo_or_trunk_run ()
     (interactive)
     (with-temp-buffer
       (insert-file-contents-literally "Cargo.toml")
       (message (if (search-forward "yew" nil t) "trunk serve --open" "cargo run"))))
 
-(defun borwe/cargo_or_trunk_compile ()
+(defun borwe-cargo_or_trunk_compile ()
     (interactive)
     (with-temp-buffer
       (insert-file-contents-literally "Cargo.toml")
@@ -289,10 +296,10 @@
   (projectile-mode)
   (projectile-register-project-type 'cpp-vcpkg-setup '("CMakeLists.txt")
 				    :project-file "CMakeLists.txt"
-				    :compile  (concat (borwe/get_compile_json_cpp_cmd) " && cmake --build build --config debug"))
+				    :compile  (concat (borwe-get_compile_json_cpp_cmd) " && cmake --build build --config debug"))
   (projectile-register-project-type 'rust-cargo '("Cargo.toml")
 				    :project-file "Cargo.toml"
-				    :run 'borwe/cargo_or_trunk_run)
+				    :run 'borwe-cargo_or_trunk_run)
   :bind-keymap ("C-c p" . projectile-command-map))
 
 (use-package counsel-projectile
