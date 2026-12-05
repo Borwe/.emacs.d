@@ -9,15 +9,14 @@
 (setq visible-bell t) ; setup the visible bell
 
 ;;setup window tabs
-(tab-bar-mode 1)	; enable tabs
-(tab-rename "Home") ; Rename to home tab
+;(tab-bar-mode 1)	; enable tabs
+;(tab-rename "Home") ; Rename to home tab
 
 ;; Set location to save custom settings
 (setq-default custom-file (concat (file-name-directory user-init-file) "custom.el"))
 (when (file-exists-p custom-file)
   (load custom-file))
 
-(defvar is-wrap-enabled t)
 (setq-default is-windows (string= system-type "windows-nt"))
 
 (require 'saveplace)
@@ -69,7 +68,7 @@
 
 
 ;; set font
-(set-face-attribute 'default nil :font "Terminess Nerd Font" :height 150)
+(set-face-attribute 'default nil :font "BigBlueTermPlus Nerd Font Mono" :height 125)
 
 
 ;; initialize package sources
@@ -147,7 +146,7 @@
 ;;  :custom ((doom-modeline-height 1)))
 
 (use-package doom-themes
-  :init (load-theme 'doom-acario-light t))
+  :init (load-theme 'doom-opera t))
 
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
@@ -201,18 +200,7 @@
 	  )
   )
 
-(defun borwe/handle-padding ()
-  "Toggle padding on/off on current buffer"
-  (interactive)
-  (visual-line-mode 'toggle)
-  (setq-local truncate-lines
-			  (not visual-line-mode))
-  (message
-   (format "Visual lines %s truncated %s"
-		   visual-line-mode truncate-lines)))
-
 (defun borwe/disable-evil-in-modes ()
-  
   (dolist (devil-modes '(eshell-mode-hook shell-mode-hook))
     (add-hook devil-modes (lambda () (message "De-eviling") (turn-off-evil-mode)))))
 
@@ -235,7 +223,7 @@
   (add-hook 'evil-insert-state-entry-hook 'borwe/markdown-evil-insert-hook)
   (add-hook 'evil-insert-state-exit-hook 'borwe/markdown-evil-exit-hook)
   (add-hook 'evil-normal-state-entry-hook 'borwe/markdown-evil-exit-hook)
-  (define-key evil-normal-state-map (kbd "<SPC> p") 'borwe/handle-padding)
+  (define-key evil-normal-state-map (kbd "<SPC> p") (lambda () (interactive) (progn (toggle-truncate-lines)(toggle-word-wrap))))
   (define-key evil-normal-state-map (kbd "<SPC> z") 'eldoc)
   (define-key evil-normal-state-map (kbd "<SPC> k") 'eldoc)
   (define-key evil-normal-state-map (kbd "<SPC> a") 'eglot-code-actions)
@@ -244,26 +232,14 @@
   (define-key evil-normal-state-map (kbd "<SPC> R") 'eglot-reconnect)
   (define-key evil-normal-state-map (kbd "<SPC> x") 'flymake-show-project-diagnostics)
   (define-key evil-normal-state-map (kbd "M-t") (lambda ()
-												  (interactive)
-													(vterm (format "vterm-%d" (+ (length (buffer-list)))))))
+                                                  (interactive)
+                                                  (vterm (format "vterm-%d" (+ (length (buffer-list)))))))
   (define-key evil-insert-state-map (kbd "<tab>") (lambda ()
 													(interactive)
 													(insert "\t")))
   (define-key evil-insert-state-map (kbd "C-SPC") 'company-complete)
   (define-key evil-insert-state-map (kbd "C-x f") 'comint-replace-by-expanded-filename)
   (define-key evil-insert-state-map (kbd "C-g") 'evil-normal-state)
-  (define-key evil-insert-state-map (kbd "C-h") (lambda ()
-												  (interactive)
-												  (let ((choice
-														 (completing-read "Choose help type: " '("function" "keys"))))
-													(cond
-													 ((string= choice "function")
-													  (call-interactively 'describe-function))
-													 ((string= choice "keys")
-													  (call-interactively 'describe-key)))
-													)
-												  ))
-
   ;; use visual line motions even outside of visual-line-mode buffers
   (evil-global-set-key 'motion "j" 'evil-next-visual-line)
   (evil-global-set-key 'motion "k" 'evil-previous-visual-line)
@@ -322,7 +298,9 @@
 (use-package counsel-projectile
   :config (counsel-projectile-mode))
 
-(use-package magit)
+(use-package magit
+  :config
+  (keymap-global-set "C-c m" #'magit-status))
 
 (use-package org)
 
@@ -389,31 +367,6 @@
 (add-to-list 'eglot-server-programs
 			 '(nuru-mode . ("nuru-lsp")))
 
-
-;; lsp setup
-;;(use-package lsp-mode
-;;  :after typescript-mode
-;;  :after go-mode
-;;  :after zig-mode
-;;  :after rustic
-;;  :after lsp-pyright
-;;  :after dart-mode
-;;  :commands (lsp lsp-deferred)
-;;  :init
-;;  (setq lsp-go-gopls-server-path "/home/brian/go/bin/gopls")
-;;  (setq lsp-keymap-prefix "C-c l")
-;;  (setq lsp-rust-server 'rust-analyzer)
-;;  (setq lsp-zig-zls-executable "/home/brian/.vim/plugged/lsp-examples/zig/zls/zig-out/bin/zls")
-;;  (setq lsp-modeline-diagnostics-enable t)
-;;  :hook
-;;  (rust-mode . lsp-deferred)
-;;  (c++-mode . lsp-deferred)
-;;  (c-mode . lsp-deferred)
-;;  (go-mode . lsp-deferred)
-;;  (cmake-mode . lsp-deferred)
-;; (zig-mode . lsp-deferred)
-;;  (dart-mode. lsp-deferred)
-;;  (typescript-mode . lsp-deferred))
 
 (use-package rustic)
 
