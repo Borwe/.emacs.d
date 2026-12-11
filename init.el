@@ -5,8 +5,10 @@
 (set-fringe-mode 10) ; give some breathing room
 (setq-default indent-tabs-mode nil) ; Enable spaces for tabs
 (setq-default tab-width 8) ; Set tab width
+(setq-default standard-indent 8) ;Set indents to 8
 (menu-bar-mode -1) ; disable the menu bar
 (setq visible-bell t) ; setup the visible bell
+(setq-default ring-bell-function 'ignore); No bell
 
 ;;setup window tabs
 ;(tab-bar-mode 1)	; enable tabs
@@ -63,6 +65,9 @@
 
 ;; use pairing of keys, eg: "" () '' etc...
 (electric-pair-mode 1)
+
+;; set c basic offset to 8
+(setq-default c-basic-offset standard-indent)
 
 ;; disable line numbers in terminals
 (dolist (mode '(org-mode-hook term-mode-hook shell-mode-hook eshell-mode-hook vterm-mode))
@@ -153,7 +158,7 @@
 ;;  :custom ((doom-modeline-height 1)))
 
 (use-package doom-themes
-  :init (load-theme 'doom-opera t))
+  :init (load-theme 'doom-homage-black t))
 
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
